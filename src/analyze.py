@@ -256,9 +256,9 @@ def write_dashboard(kpis, category_pareto, weekly, hotspots, actions, repeats, p
 <style>
 body{{font-family:Inter,Arial,sans-serif;margin:0;background:#f4f7f9;color:#172033}}header{{background:#17365d;color:white;padding:28px 36px}}main{{max-width:1180px;margin:auto;padding:24px}}h1{{margin:0 0 8px}}h2{{color:#17365d;margin-top:34px}}.sub{{color:#d7e6f2}}.cards{{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}}.card,.panel{{background:white;border:1px solid #dbe4ea;border-radius:14px;padding:18px;box-shadow:0 2px 8px #0000000d}}.card span{{display:block;color:#64748b;font-size:13px}}.card strong{{font-size:28px;color:#17365d}}.grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:18px}}img{{width:100%;height:auto}}table{{width:100%;border-collapse:collapse;font-size:14px}}th,td{{text-align:left;padding:9px;border-bottom:1px solid #e2e8f0;vertical-align:top}}th{{color:#17365d}}.note{{background:#e8f3f1;border-left:5px solid #0f766e;padding:16px;border-radius:8px}}footer{{color:#64748b;padding:28px 36px}}
 </style></head><body>
-<header><h1>Autonomy Telemetry and Incident Triage</h1><div class="sub">Synthetic 12-week deployment dataset · TPM portfolio project by Nihar Srikantappa</div></header>
+<header><h1>Autonomy Telemetry and Incident Triage</h1><div class="sub">Synthetic 12-week deployment dataset · Autonomy operations analytics</div></header>
 <main>
-<p class="note"><strong>Honest scope:</strong> deterministic synthetic telemetry for deployment-analysis practice. Not FieldAI or customer data.</p>
+<p class="note"><strong>Scope:</strong> deterministic synthetic telemetry for deployment analysis. Not customer or production robot data.</p>
 <h2>Headline KPIs</h2><section class="cards">{card_html}</section>
 <p>{kpis['scheduled_missions']} scheduled missions · {kpis['completed_missions']} completed · {kpis['partial_missions']} partial · {kpis['aborted_missions']} aborted · {kpis['interventions']} interventions · {kpis['operating_hours']:.1f} operating hours.</p>
 <div class="grid">
@@ -292,7 +292,7 @@ def write_report(kpis, category_pareto, weekly, hotspots, actions, repeats, patt
 
 **Author:** Nihar Srikantappa  
 **Dataset:** Deterministic synthetic telemetry, 12 weeks, three sites  
-**Honest scope:** Portfolio analysis of synthetic data. Not FieldAI or customer telemetry, and not a claim of robotics engineering experience.
+**Scope:** Analysis of deterministic synthetic data. Not customer or production robot telemetry.
 
 ## Executive summary
 
@@ -394,7 +394,7 @@ def write_pdf(kpis, category_pareto, actions, patterns):
     ax.text(72, 218, "TPM value", fontsize=13, weight="bold", color="white")
     value = "Separates perception, localization, planning, connectivity, hardware, environment-change, and customer-process failures; assigns owners; ranks corrective actions by observed burden; and connects intervention rate to staffing and expansion economics."
     ax.text(72, 190, "\n".join(textwrap.wrap(value, 94)), fontsize=10.3, color="#E2E8F0", va="top", linespacing=1.35)
-    ax.text(48, 78, "Honest scope: deterministic synthetic data for portfolio analysis. Not FieldAI or customer telemetry.", fontsize=8.5, color=GRAY)
+    ax.text(48, 78, "Scope: deterministic synthetic data for deployment analysis. Not customer or production robot telemetry.", fontsize=8.5, color=GRAY)
     ax.text(48, 42, "December 2026", fontsize=8.5, color=GRAY)
     with PdfPages(ROOT / "Autonomy_Telemetry_Incident_Triage_Analyzer.pdf") as pdf:
         pdf.savefig(fig, bbox_inches="tight", pad_inches=0)

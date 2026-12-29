@@ -1,22 +1,21 @@
 # Autonomy Telemetry and Incident Triage Analyzer
 
-A Technical Program Management portfolio project by **Nihar Srikantappa**.
+An autonomy operations analytics project that turns robot mission and intervention logs into deployment KPIs, failure Pareto analysis, hotspot detection, repeat-failure clusters, incident severity, intervention economics, and prioritized corrective actions.
 
-This project turns synthetic robot mission and intervention logs into deployment KPIs, failure Pareto analysis, hotspot detection, repeat-failure clusters, incident severity, intervention economics, and prioritized corrective actions.
+The analysis is designed around a practical deployment question: which failures create the most operator burden and mission damage, who owns the fix, and what should be corrected before a deployment expands?
 
-It complements two earlier portfolio projects:
+## Portfolio sequence
 
-1. **Autonomous Site Inspection Deployment Simulator:** how autonomy missions fail.
-2. **90-Day Autonomous Inspection Pilot Plan:** how to deploy with a customer.
-3. **Autonomy Telemetry and Incident Triage Analyzer:** how to diagnose deployment failures and decide what to fix first.
+1. [Autonomous Site Inspection Deployment Simulator](https://github.com/niharsrikantappa/autonomous-site-inspection-simulator): how autonomy missions fail and recover.
+2. [90-Day Autonomous Inspection Pilot Plan](https://github.com/niharsrikantappa/autonomous-inspection-pilot-plan): how to deploy with a customer.
+3. **Autonomy Telemetry and Incident Triage Analyzer:** how to diagnose operations and decide what to fix first.
 
-## Honest scope
+## Scope
 
 - The dataset is deterministic synthetic telemetry generated with seed 42.
-- It is not FieldAI data, customer data, or real robot telemetry.
-- It does not claim robotics engineering experience.
-- It demonstrates deployment analytics, SQL, Python, incident triage, stakeholder reporting, and corrective-action prioritization.
+- It is not customer data or real robot telemetry.
 - Injected patterns are documented in the generator so the findings can be audited.
+- The project demonstrates deployment analytics, SQL, Python, incident triage, stakeholder reporting, and corrective-action prioritization.
 
 ## Headline results from the executed pipeline
 
@@ -119,7 +118,7 @@ sqlite3 data/telemetry.db < sql/04_repeat_failures_economics.sql
 
 **60-second explanation**
 
-> I built a synthetic autonomy telemetry analyzer to practice the deployment side of technical program management. It generates 720 missions and 398 interventions across three sites, loads them into SQLite, and uses SQL and Python to calculate mission success, checkpoint completion, interventions per mission and per operating hour, recovery rate, restore time, operator burden, and cost per completed inspection. The important part is triage: separating perception, localization, planning, connectivity, hardware, environment-change, and customer-process failures so each corrective action goes to the right owner. The analysis found a localization hotspot that improved after a fix, blockages concentrated at shift change, and a connectivity dead zone. That is how I would decide what engineering, field operations, and the customer should fix first before expanding a deployment.
+> I built an autonomy telemetry analyzer to connect deployment reliability with operational decision-making. It generates 720 missions and 398 interventions across three sites, loads them into SQLite, and uses SQL and Python to calculate mission success, checkpoint completion, interventions per mission and per operating hour, recovery rate, restore time, operator burden, and cost per completed inspection. The important part is triage: separating perception, localization, planning, connectivity, hardware, environment-change, and customer-process failures so each corrective action goes to the right owner. The analysis found a localization hotspot that improved after a fix, blockages concentrated at shift change, and a connectivity dead zone. That is how I would decide what engineering, field operations, and the customer should fix first before expanding a deployment.
 
 **Questions this project helps answer**
 

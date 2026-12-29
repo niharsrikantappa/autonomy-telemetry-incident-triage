@@ -9,7 +9,7 @@ Injected patterns (documented so findings can be audited):
 4. Planning oscillation at a narrow doorway, Charlie Logistics / East Route / CP-04.
 5. Lower background rates of perception, hardware, and customer-process events.
 
-This is synthetic portfolio data. It is not FieldAI or customer telemetry.
+This is synthetic data. It is not customer or production robot telemetry.
 """
 from __future__ import annotations
 

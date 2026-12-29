@@ -2,7 +2,7 @@
 
 **Author:** Nihar Srikantappa  
 **Dataset:** Deterministic synthetic telemetry, 12 weeks, three sites  
-**Honest scope:** Portfolio analysis of synthetic data. Not FieldAI or customer telemetry, and not a claim of robotics engineering experience.
+**Scope:** Analysis of deterministic synthetic data. Not customer or production robot telemetry.
 
 ## Executive summary
 
