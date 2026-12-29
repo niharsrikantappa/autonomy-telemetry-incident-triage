@@ -37,10 +37,10 @@ class SeverityTests(unittest.TestCase):
         self.assertEqual(assign_severity(
             safety_event=False, mission_impact="none", restore_minutes=3), "SEV 4")
 
-    def test_repeat_escalates(self):
+    def test_repeat_count_alone_does_not_inflate_severity(self):
         self.assertEqual(assign_severity(
             safety_event=False, mission_impact="delayed", restore_minutes=5,
-            repeat_count=8), "SEV 2")
+            repeat_count=30), "SEV 3")
 
 
 class KpiTests(unittest.TestCase):

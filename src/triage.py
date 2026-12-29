@@ -26,6 +26,10 @@ SYMPTOM_TO_CATEGORY = {
     "gate_locked": "customer_process",
     "escort_unavailable": "customer_process",
     "checkpoint_obstructed_by_work": "customer_process",
+    "traffic_yield_timeout": "traffic_congestion",
+    "dock_queue_blocked": "traffic_congestion",
+    "low_battery_return": "battery_power",
+    "charging_dock_fault": "battery_power",
 }
 
 CATEGORY_OWNERS = {
@@ -36,6 +40,8 @@ CATEGORY_OWNERS = {
     "hardware": "Field operations",
     "environment_change": "Customer site operations",
     "customer_process": "Customer site operations",
+    "traffic_congestion": "Deployment operations",
+    "battery_power": "Field operations",
     "unknown": "TPM triage",
 }
 
@@ -58,9 +64,9 @@ def assign_severity(*, safety_event: bool, mission_impact: str,
     impact = (mission_impact or "").strip().lower()
     if safety_event:
         return "SEV 1"
-    if impact == "aborted" or restore_minutes >= 45 or repeat_count >= 8:
+    if impact == "aborted" or restore_minutes >= 45:
         return "SEV 2"
-    if impact in {"partial", "delayed"} or restore_minutes >= 10 or repeat_count >= 4:
+    if impact in {"partial", "delayed"} or restore_minutes >= 10:
         return "SEV 3"
     return "SEV 4"
 
@@ -117,7 +123,7 @@ def compute_kpis(missions: Iterable[Mapping], interventions: Iterable[Mapping],
 
 def repeat_key(row: Mapping) -> str:
     return "|".join([
-        str(row["site"]), str(row["route"]), str(row["checkpoint"]),
+        str(row["site"]), str(row.get("zone", row.get("route", ""))), str(row["checkpoint"]),
         str(row["category"]),
     ])
 
@@ -154,7 +160,8 @@ def detect_repeat_failures(interventions: Iterable[Mapping], *,
             results.append({
                 "repeat_key": key,
                 "site": first["site"],
-                "route": first["route"],
+                "route": first.get("route", ""),
+                "zone": first.get("zone", first.get("route", "")),
                 "checkpoint": first["checkpoint"],
                 "category": first["category"],
                 "window_count": len(best),

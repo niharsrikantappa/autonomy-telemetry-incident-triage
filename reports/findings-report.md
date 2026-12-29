@@ -1,60 +1,100 @@
-# Autonomy Telemetry and Incident Triage Findings
+# Autonomy Telemetry and Incident Triage Findings (v2)
 
 **Author:** Nihar Srikantappa  
-**Dataset:** Deterministic synthetic telemetry, 12 weeks, three sites  
-**Scope:** Analysis of deterministic synthetic data. Not customer or production robot telemetry.
+**Dataset:** Deterministic synthetic operations telemetry, 18 weeks, five sites, 15 zones, 20 robots
+**Scale:** 12,600 missions, 4,182 incidents, 1,820 operator interventions, 58,764 telemetry events
+**Scope:** Synthetic data for deployment analytics. Not customer or production robot telemetry.
 
-## Executive summary
+## Executive decision summary
 
-Across 720 scheduled missions, mission success was 82.9%, checkpoint completion was 96.7%, and the system recorded 398 interventions (0.553 per mission; 0.551 per operating hour). Auto-recovery handled 45.2% of interventions. Mean restore time was 14.7 minutes.
+Completion was 93.9% (Wilson 95% CI 93.5% to 94.3%) and SLA attainment was 91.0% (90.5% to 91.5%). The fleet recorded 0.144 operator interventions per task and 0.182 per operating hour. Auto-recovery handled 56.5% of incidents. Operator burden was 2.60 minutes per completed inspection; cost was $8.47 per completed inspection under explicit assumptions of $48/hour loaded operator cost and $6 platform allocation per scheduled mission.
 
-Operator burden totaled 3627.3 minutes, or 6.1 operator minutes per completed inspection. Using explicit planning assumptions of $45 loaded operator cost per hour and $18 platform allocation per scheduled mission, cost per completed inspection was $26.27.
+The central finding is operational, not purely algorithmic: environment change and customer process together account for 76.9% of operator burden. Expansion should therefore be gated on site readiness and shift-change route clearance as much as autonomy software quality.
 
-The main TPM lesson is that the intervention rate alone does not tell the team what to fix. The Pareto, hotspot, repeat-cluster, and shift-pattern views separate autonomy engineering work from site operations, connectivity, and customer-process work.
+## Headline KPIs and uncertainty
 
-## Key findings
+| KPI | Estimate | 95% interval |
+|---|---:|---:|
+| Completion | 93.9% | 93.5% to 94.3% (mission bootstrap) |
+| SLA attainment | 91.0% | 90.5% to 91.5% (mission bootstrap) |
+| Checkpoint completion | 98.2% | 98.1% to 98.4% |
+| Interventions/task | 0.144 | 0.138 to 0.152 |
+| Interventions/operating hour | 0.182 | 0.174 to 0.190 |
+| Operator min/completed | 2.60 | 2.46 to 2.75 |
+| Cost/completed | $8.47 | $8.33 to $8.61 |
+| Auto-recovery | 56.5% | 55.0% to 58.0% (Wilson) |
+| Fleet utilization | 46.4% | Denominator: 21,600 available fleet-hours |
 
-1. **Failure Pareto:** The top categories were environment change (128, 32.2%), localization (60, 15.1%), connectivity (58, 14.6%). Corrective-action priority should follow burden and mission damage, not category count alone.
-2. **Localization hotspot improved after the fix:** Alpha Construction CP-07 localization incidents were 36 across 80 North Route missions in weeks 1-8 (45.0% per mission), then 1 across 40 missions in weeks 9-12 (2.5% per mission). This supports keeping the fix and monitoring for regression.
-3. **Blockages follow shift change:** Environment/customer-process blockages per mission were 0.310 at 06:00, 0.073 at 10:00, and 0.343 at 14:00. That pattern points first to staging discipline and route-clearance ownership, not planner tuning.
-4. **Connectivity is a site-infrastructure issue:** Bravo Industrial CP-12 appears in the hotspot and repeat-cluster analysis, so the first action is dead-zone remediation or store-and-forward policy rather than treating every timeout as an autonomy defect.
-5. **Severity mix:** SEV 2: 114, SEV 3: 243, SEV 4: 41. Safety events remain a gate metric even when they are rare.
-6. **Customer value signal:** 2469 findings were generated and 1448 were acted on (58.6%). A deployment review should track this alongside robot reliability so technical success does not hide weak workflow adoption.
+Restore time is skewed: mean 12.6 minutes, median 6.1, p90 33.0. For incidents requiring an operator, mean restore was 23.8 minutes and median 22.4.
 
-## Repeat-failure clusters
+## What is driving burden?
 
-- Alpha Construction / North Route / CP-07 / localization: 13 incidents in densest 14-day window, 37 total, owner Autonomy engineering.
-- Bravo Industrial / South Route / CP-12 / connectivity: 9 incidents in densest 14-day window, 33 total, owner Field operations / IT.
-- Charlie Logistics / East Route / CP-04 / planning: 8 incidents in densest 14-day window, 18 total, owner Autonomy engineering.
-- Alpha Construction / North Route / CP-03 / environment change: 6 incidents in densest 14-day window, 10 total, owner Customer site operations.
+- **environment change:** 1,277 incidents, 12,750.8 operator minutes (41.5% of burden), 47.0% auto-recovery. Owner: Customer site operations.
+- **customer process:** 913 incidents, 10,910.8 operator minutes (35.5% of burden), 31.7% auto-recovery. Owner: Customer site operations.
+- **hardware:** 80 incidents, 1,849.8 operator minutes (6.0% of burden), 27.5% auto-recovery. Owner: Field operations.
+- **traffic congestion:** 498 incidents, 1,288.7 operator minutes (4.2% of burden), 74.7% auto-recovery. Owner: Deployment operations.
+- **planning:** 325 incidents, 1,003.3 operator minutes (3.3% of burden), 74.8% auto-recovery. Owner: Autonomy engineering.
+- **localization:** 308 incidents, 939.6 operator minutes (3.1% of burden), 73.7% auto-recovery. Owner: Autonomy engineering.
+- **battery power:** 99 incidents, 911.6 operator minutes (3.0% of burden), 42.4% auto-recovery. Owner: Field operations.
+- **perception:** 298 incidents, 656.8 operator minutes (2.1% of burden), 81.2% auto-recovery. Owner: Autonomy engineering.
+- **connectivity:** 384 incidents, 439.5 operator minutes (1.4% of burden), 84.6% auto-recovery. Owner: Field operations / IT.
 
-## Prioritized corrective actions
+Incident count alone would misrank the work. Connectivity and perception generate many incidents but mostly auto-recover; environment, customer-process, and hardware incidents consume disproportionate operator time.
 
-1. **Alpha Construction / North Route / CP-07 — localization**: Validate map/features and pose-confidence thresholds at the hotspot; add relocalization trigger and acceptance retest. Owner: Autonomy engineering. Observed burden: 37 incidents and 156.9 operator minutes. Planning estimate: 20.4 incidents and 86.3 operator minutes avoided per 12 weeks.
-2. **Bravo Industrial / South Route / CP-12 — connectivity**: Survey dead zone, add access point or store-and-forward rule, and alert on upload latency. Owner: Field operations / IT. Observed burden: 33 incidents and 151.3 operator minutes. Planning estimate: 19.8 incidents and 90.8 operator minutes avoided per 12 weeks.
-3. **Charlie Logistics / East Route / CP-04 — planning**: Review doorway geometry, inflation/controller settings, and oscillation recovery; rerun narrow-passage acceptance test. Owner: Autonomy engineering. Observed burden: 18 incidents and 45.3 operator minutes. Planning estimate: 8.1 incidents and 20.4 operator minutes avoided per 12 weeks.
-4. **Charlie Logistics / East Route / CP-08 — environment change**: Create shift-change route-clearance ownership, staging exclusion zone, and pre-mission route check. Owner: Customer site operations. Observed burden: 11 incidents and 141.7 operator minutes. Planning estimate: 5.5 incidents and 70.8 operator minutes avoided per 12 weeks.
-5. **Charlie Logistics / Dock Route / CP-08 — environment change**: Create shift-change route-clearance ownership, staging exclusion zone, and pre-mission route check. Owner: Customer site operations. Observed burden: 12 incidents and 150.6 operator minutes. Planning estimate: 6.0 incidents and 75.3 operator minutes avoided per 12 weeks.
-6. **Charlie Logistics / Dock Route / CP-03 — environment change**: Create shift-change route-clearance ownership, staging exclusion zone, and pre-mission route check. Owner: Customer site operations. Observed burden: 10 incidents and 95.9 operator minutes. Planning estimate: 5.0 incidents and 48.0 operator minutes avoided per 12 weeks.
+## Confirmed patterns and effect sizes
 
-Impact ranking uses observed incident count, operator minutes, mission-damaging incidents, and high-severity incidents. Expected reduction percentages are planning estimates for prioritization, not measured outcomes.
+- **Shift-change blockages:** 21.1% of shift-change missions had an environment/customer blockage versus 6.7% at mid shift, a difference of +14.4 pp (95% CI +13.3 pp to +15.6 pp; relative risk 3.15).
+- **Harbor CP-07 localization fix:** incident rate fell from 19.3% per North Deck mission in weeks 1-9 to 4.4% in weeks 10-18 (-14.9 pp; 95% CI -19.0 pp to -10.8 pp; relative risk 0.23). The exploratory changepoint scan also selected the split after week 9, but confirmation uses the pre-specified week-10 comparison.
+- **Summit CP-12 connectivity remediation:** rate fell from 16.6% to 6.7% per Utilities mission (-9.9 pp; relative risk 0.40). Residual risk remains high enough to keep infrastructure remediation open.
+- **Priority SLA:** priority missions attained SLA at 80.8% versus 93.8% for routine missions. Priority work needs dispatch protection, not merely a tighter deadline.
+- **Software cohorts are exploratory:** staggered rollout confounds version with calendar time and site mix. Version comparisons should not be read as causal release effects without a controlled rollout or difference-in-differences design.
 
-## Weekly customer operating review summary
+## Hotspot screen
 
-Latest week (week 12): 60 missions, 91.7% mission success, 97.7% checkpoint completion, 28 interventions, 0.467 interventions per mission, and 248.9 operator minutes.
+The scan tested site/zone/checkpoint/category cells with at least 80 checkpoint visits and eight incidents. Expected counts use fleet-wide category rate per checkpoint visit; Benjamini-Hochberg q-values control false discovery across the screen. 7 cells met q < 0.05 and observed/expected ratio at least 1.5.
 
-Recommended customer discussion:
+- **Northgate Warehouse / Outbound / CP-10 / traffic congestion:** 79 incidents vs 2.6 expected (30.4x), 382.5 operator minutes, q=2.7e-15.
+- **Harbor Construction / North Deck / CP-07 / localization:** 107 incidents vs 1.9 expected (57.1x), 375.0 operator minutes, q=0.
+- **Harbor Construction / North Deck / CP-12 / environment change:** 19 incidents vs 7.6 expected (2.5x), 203.5 operator minutes, q=0.0053.
+- **Summit Industrial / Utilities / CP-12 / connectivity:** 103 incidents vs 2.1 expected (49.8x), 184.0 operator minutes, q=0.
+- **Cedar Logistics / Sortation / CP-04 / planning:** 66 incidents vs 1.7 expected (38.2x), 88.7 operator minutes, q=0.
+- **Northgate Warehouse / Outbound / CP-04 / traffic congestion:** 11 incidents vs 2.7 expected (4.1x), 33.9 operator minutes, q=0.0021.
+- **Mesa Energy / Storage / CP-03 / perception:** 8 incidents vs 1.6 expected (5.1x), 15.4 operator minutes, q=0.0039.
 
-- Confirm whether CP-07 localization improvement is holding and whether the same validation should be applied to other feature-poor checkpoints.
-- Assign named site owners for shift-change route clearance at 06:00 and 14:00.
-- Decide whether Bravo CP-12 gets infrastructure remediation, a route change, or an explicit store-and-forward operating rule.
-- Review top repeat clusters and confirm owners and due dates.
-- Agree the intervention ceiling and operator-minute budget required before expanding operating hours or adding a site.
+Exploratory cells remain in `reports/hotspot_scan.csv`; they are investigation leads, not confirmed defects.
+
+## Early-warning risk score
+
+An interpretable logistic model predicts whether a mission will require operator intervention using only pre-dispatch features. Training used weeks 1-12 (8,400 missions); temporal testing used weeks 13-18 (4,200). Test AUC was 0.597, Brier score 0.113 versus 0.114 for the train base-rate forecast. At the train top-20% risk threshold, precision was 16.4%, recall 32.1%, and specificity 75.3%. The highest-risk decile had a 18.3% observed intervention rate, 1.40x the test base rate, and captured 14.0% of interventions.
+
+Use the score to pre-position operator coverage, stagger dispatch, or run readiness checks. Do not use it as a causal explanation or production ML claim. Leakage controls exclude status, SLA, duration, incident counts, operator minutes, traffic delay, end battery, and findings.
+
+## Corrective-action backlog
+
+| Rank | Action | Scope | Owner | Expected operator min/week saved (low/base/high) | Effort | Evidence |
+|---:|---|---|---|---:|---|---|
+| 1 | Shift-change route-clearance program | Fleet-wide, 06:00 and 14:00 | Customer site operations + deployment TPM | 218.4 / 397.0 / 536.0 | Medium | confirmed comparison |
+| 2 | Customer access readiness system | Fleet-wide | Customer site operations | 113.4 / 206.1 / 278.2 | Low-Medium | confirmed pareto |
+| 3 | Priority dispatch and dock-congestion control | Priority missions and congested docks | Deployment operations | 14.2 / 25.8 / 34.8 | Low-Medium | confirmed pareto |
+| 4 | Hardware preventive-maintenance and field-swap program | Fleet-wide robot cohort | Field operations | 21.5 / 39.1 / 52.7 | Medium | confirmed pareto |
+| 5 | Northgate Warehouse Outbound CP-10 traffic congestion fix | Northgate Warehouse / Outbound / CP-10 | Deployment operations | 4.7 / 8.5 / 11.5 | Low-Medium | confirmed screen |
+| 6 | Degraded-battery cohort intervention | Robots with battery health below 85% | Field operations | 4.9 / 8.9 / 12.0 | Low-Medium | cohort signal |
+| 7 | Harbor Construction North Deck CP-07 localization fix | Harbor Construction / North Deck / CP-07 | Autonomy engineering | 6.3 / 11.5 / 15.5 | Medium | confirmed screen |
+| 8 | Summit Industrial Utilities CP-12 connectivity fix | Summit Industrial / Utilities / CP-12 | Field operations / IT | 2.9 / 5.3 / 7.2 | Medium | confirmed screen |
+| 9 | Harbor Construction North Deck CP-12 environment change fix | Harbor Construction / North Deck / CP-12 | Customer site operations | 2.8 / 5.1 / 6.9 | Medium | confirmed screen |
+| 10 | Cedar Logistics Sortation CP-04 planning fix | Cedar Logistics / Sortation / CP-04 | Autonomy engineering | 1.2 / 2.2 / 3.0 | Medium | confirmed screen |
+
+Savings are planning estimates with low/base/high sensitivity. Systemic programs and hotspot fixes overlap, so savings are not additive. Each action requires a pre-registered validation window with exposure denominators, operator minutes, completion, SLA, and safety checks.
+
+## Expansion gate recommendation
+
+Do not expand solely because completion exceeds a threshold. Require four consecutive weeks with: intervention rate and operator minutes inside the staffing budget; no unresolved SEV 1 pattern; confirmed hotspots owned with validation dates; priority SLA protected during shift change; and site-readiness compliance measured directly. The current synthetic fleet is technically productive but operationally exposed at shift change and customer-access boundaries.
 
 ## Limitations
 
-- Synthetic data with injected patterns; patterns demonstrate analysis method, not real-world prevalence.
-- No raw sensor, map, localization-confidence, or robot-state data.
-- Cost model uses stated planning assumptions and excludes capital, maintenance parts, customer labor, and support overhead beyond the platform allocation.
-- Repeat-cluster detection identifies where to investigate; it does not prove root cause.
-- Expected corrective-action savings require validation after implementation.
+- Synthetic injected patterns demonstrate method, not real-world prevalence or customer ROI.
+- Event telemetry is lifecycle/state level; no raw sensor, map, SLAM, or control data.
+- Hotspot expected counts assume a fleet-wide category baseline and do not prove root cause.
+- Software-version comparisons are calendar-confounded by staggered rollout.
+- Risk model performance is temporal within the same synthetic generating process; site holdout AUC was 0.624 for Mesa Energy.
+- Cost excludes robot capital, parts, customer labor, facilities, and support overhead beyond stated allocations.
